@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}회원가입{% endblock %}
+{% block extra_css %}
+<style>
+  html, body {
+    height: 100%;
+    margin: 0;
+    background-color: #f8f9fa; /* 배경색 설정 */
+  }
+
+  #wrapper {
+    display: flex;
+    height: 100vh; /* 화면 전체 높이 사용 */
+  }
+
+  #sidebar-wrapper {
+    width: 250px; /* 사이드바 고정 너비 */
+    flex-shrink: 0;
+    background: #ffffff;
+    border-right: 1px solid #ddd;
+  }
+
+  #page-content-wrapper {
+    flex-grow: 1; /* 남은 공간 차지 */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 500px; /* 박스의 최대 너비 */
+    background: #fff; /* 박스 배경색 */
+    padding: 40px;
+    border-radius: 15px; /* 박스 모서리 둥글게 */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); /* 부드러운 그림자 */
+    text-align: center;
+  }
+
+  .form-title {
+    font-weight: bold;
+    font-size: 1.8em;
+    margin-bottom: 30px;
+  }
+
+  .input-form-box {
+    margin-bottom: 25px; /* 입력 필드와 버튼 간격 */
+  }
+
+  input.form-control {
+    height: 45px;
+    font-size: 16px;
+    padding: 10px;
+  }
+
+  button {
+    width: 100%;
+    height: 50px;
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 10px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h4 class="form-title">회원가입</h4>
+  <form class="validation-form" novalidate>
+    <!-- 사용자 ID -->
+    <div class="input-form-box">
+      <label for="userId" class="sr-only">사용자 ID</label>
+      <input type="text" class="form-control" id="userId" placeholder="사용자 ID를 입력하세요" required>
+      <div class="invalid-feedback">
+        사용자 ID를 입력해주세요.
+      </div>
+    </div>
+
+    <!-- 이름 -->
+    <div class="input-form-box">
+      <label for="name" class="sr-only">이름</label>
+      <input type="text" class="form-control" id="name" placeholder="이름을 입력하세요" required>
+      <div class="invalid-feedback">
+        이름을 입력해주세요.
+      </div>
+    </div>
+
+    <!-- 이메일 -->
+    <div class="input-form-box">
+      <label for="email" class="sr-only">이메일</label>
+      <input type="email" class="form-control" id="email" placeholder="you@example.com" required>
+      <div class="invalid-feedback">
+        이메일을 입력해주세요.
+      </div>
+    </div>
+
+    <!-- 비밀번호 -->
+    <div class="input-form-box">
+      <label for="password" class="sr-only">비밀번호</label>
+      <input type="password" class="form-control" id="password" placeholder="비밀번호를 입력하세요" required>
+      <div class="invalid-feedback">
+        비밀번호를 입력해주세요.
+      </div>
+    </div>
+
+    <!-- 비밀번호 확인 -->
+    <div class="input-form-box">
+      <label for="confirmPassword" class="sr-only">비밀번호 확인</label>
+      <input type="password" class="form-control" id="confirmPassword" placeholder="비밀번호를 다시 입력하세요" required>
+      <div class="invalid-feedback">
+        비밀번호 확인을 입력해주세요.
+      </div>
+    </div>
+
+    <!-- 가입 날짜 -->
+    <div class="input-form-box">
+      <label for="signupDate" class="sr-only">가입 날짜</label>
+      <input type="date" class="form-control" id="signupDate" required>
+      <div class="invalid-feedback">
+        가입 날짜를 입력해주세요.
+      </div>
+    </div>
+
+    <!-- 개인정보 수집 동의 -->
+    <div class="custom-control custom-checkbox input-form-box">
+      <input type="checkbox" class="custom-control-input" id="aggrement" required>
+      <label class="custom-control-label" for="aggrement">개인정보 수집 및 이용에 동의합니다.</label>
+    </div>
+
+    <!-- 회원가입 버튼 -->
+    <button class="btn btn-primary" type="submit">회원가입</button>
+  </form>
+</div>
+
+<script>
+  window.addEventListener('load', () => {
+    const forms = document.getElementsByClassName('validation-form');
+
+    Array.prototype.filter.call(forms, (form) => {
+      form.addEventListener('submit', function (event) {
+        if (form.checkValidity() === false) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+
+        form.classList.add('was-validated');
+      }, false);
+    });
+  }, false);
+</script>
+{% endblock %}

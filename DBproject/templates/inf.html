@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}강의 게시판{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="text-center my-4">강의 정보 게시판</h1>
+    <div class="board-container" id="lectureBoard">
+        <!-- 강의 정보가 동적으로 추가됩니다 -->
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background-color: #f5f5f5;
+    }
+
+    .board-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 20px;
+    }
+
+    .lecture-card {
+        background-color: #ffffff;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        width: 350px;
+        padding: 20px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        position: relative;
+    }
+
+    .lecture-card h5 {
+        font-size: 20px;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 15px;
+    }
+
+    .lecture-info {
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+
+    .lecture-info span {
+        font-weight: bold;
+    }
+
+    .keywords {
+        background-color: #f8f9fa;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 10px;
+        min-height: 60px;
+        margin-top: 5px;
+    }
+
+    .delete-button {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background-color: #ff4d4f;
+        border: none;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const lectures = JSON.parse(localStorage.getItem("lectures")) || [];
+    const exams = JSON.parse(localStorage.getItem("exams")) || [];
+    const lectureBoard = document.getElementById("lectureBoard");
+
+    // 강의 삭제 함수
+    function deleteLecture(lectureName) {
+        const lectureIndex = lectures.findIndex(lecture => lecture.lectureName === lectureName);
+        if (lectureIndex > -1) {
+            lectures.splice(lectureIndex, 1);
+            // 관련 시험 정보도 삭제
+            for (let i = exams.length - 1; i >= 0; i--) {
+                if (exams[i].lectureName === lectureName) {
+                    exams.splice(i, 1);
+                }
+            }
+            localStorage.setItem("lectures", JSON.stringify(lectures));
+            localStorage.setItem("exams", JSON.stringify(exams));
+            updateLectureBoard();
+        }
+    }
+
+    // 강의 게시판 업데이트
+    function updateLectureBoard() {
+        lectureBoard.innerHTML = "";
+        lectures.forEach((lecture) => {
+            const relatedExams = exams.filter(exam => exam.lectureName === lecture.lectureName);
+            const card = document.createElement("div");
+            card.classList.add("lecture-card");
+
+            card.innerHTML = `
+                <h5>${lecture.lectureName}</h5>
+                <div class="lecture-info"><span>교수님:</span> ${lecture.professorEmail}</div>
+                <div class="lecture-info"><span>조교님:</span> ${lecture.assistantEmail}</div>
+                ${relatedExams.map(exam => `
+                    <div class="lecture-info"><span>${exam.type} 날짜:</span>
+                        ${exam.date}
+                    </div>
+                    <div class="lecture-info"><span>${exam.type} 범위:</span>
+                        <div class="keywords">${exam.scope}</div>
+                    </div>
+                    <div class="lecture-info"><span>${exam.type} 키워드:</span>
+                        <div class="keywords">${exam.keywords.join(", ")}</div>
+                    </div>
+                `).join('')}
+                <button class="delete-button" onclick="deleteLecture('${lecture.lectureName}')">삭제</button>
+            `;
+
+            lectureBoard.appendChild(card);
+        });
+    }
+
+    // 초기화
+    updateLectureBoard();
+</script>
+{% endblock %}

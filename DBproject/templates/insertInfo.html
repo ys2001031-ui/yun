@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}강의 관리{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        max-width: 700px;
+        margin: auto;
+    }
+    .form-title {
+        margin-bottom: 20px;
+        font-weight: bold;
+        font-size: 24px;
+        text-align: center;
+    }
+    .toggle-buttons {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 20px;
+    }
+    .toggle-buttons button {
+        margin: 0 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-title">강의 및 시험 정보 관리</div>
+    <form id="lectureForm">
+        <!-- 강의 선택 -->
+        <div class="mb-3">
+            <label for="lectureSelect" class="form-label">강의 선택</label>
+            <select class="form-control" id="lectureSelect" name="lectureSelect">
+                <option value="new">새 강의 추가</option>
+                <!-- 기존 강의 목록이 동적으로 추가됩니다 -->
+            </select>
+        </div>
+
+        <!-- 강의 정보 -->
+        <div id="lectureInfo">
+            <div class="mb-3">
+                <label for="lectureName" class="form-label">강의명</label>
+                <input type="text" class="form-control" id="lectureName" name="lectureName" placeholder="강의명을 입력하세요" required>
+            </div>
+            <div class="mb-3">
+                <label for="professorEmail" class="form-label">교수님 이메일</label>
+                <input type="email" class="form-control" id="professorEmail" name="professorEmail" placeholder="example@domain.com" required>
+            </div>
+            <div class="mb-3">
+                <label for="assistantEmail" class="form-label">조교님 이메일</label>
+                <input type="email" class="form-control" id="assistantEmail" name="assistantEmail" placeholder="example@domain.com" required>
+            </div>
+            <div class="mb-3">
+                <label for="syllabusLink" class="form-label">강의계획서 링크</label>
+                <input type="url" class="form-control" id="syllabusLink" name="syllabusLink" placeholder="http://example.com" required>
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- 시험 정보 -->
+        <div id="examInfo">
+            <div class="toggle-buttons">
+                <button type="button" class="btn btn-outline-primary" id="midTermButton">중간고사</button>
+                <button type="button" class="btn btn-outline-primary" id="finalTermButton">기말고사</button>
+            </div>
+            <div class="mb-3">
+                <label for="examDate" class="form-label">시험 날짜</label>
+                <input type="date" class="form-control" id="examDate" name="examDate" required>
+            </div>
+            <div class="mb-3">
+                <label for="examScope" class="form-label">시험 범위</label>
+                <textarea class="form-control" id="examScope" name="examScope" placeholder="시험 범위를 입력하세요" rows="2"></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="examKeywords" class="form-label">시험 주요 키워드</label>
+                <input type="text" class="form-control" id="examKeywords" name="examKeywords" placeholder="키워드를 콤마(,)로 구분해 입력하세요">
+            </div>
+        </div>
+
+        <!-- 저장 버튼 -->
+        <button type="submit" class="btn btn-primary w-100">저장</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const lectures = JSON.parse(localStorage.getItem("lectures")) || [];
+    const exams = JSON.parse(localStorage.getItem("exams")) || [];
+    const lectureSelect = document.getElementById("lectureSelect");
+    let examType = "중간고사"; // 기본값은 중간고사
+
+    // 강의 목록을 드롭다운에 추가
+    function populateLectureDropdown() {
+        lectureSelect.innerHTML = '<option value="new">새 강의 추가</option>';
+        lectures.forEach((lecture, index) => {
+            const option = document.createElement("option");
+            option.value = index;
+            option.textContent = lecture.lectureName;
+            lectureSelect.appendChild(option);
+        });
+    }
+
+    // 폼 초기화
+    function resetForm() {
+        document.getElementById("lectureName").value = "";
+        document.getElementById("professorEmail").value = "";
+        document.getElementById("assistantEmail").value = "";
+        document.getElementById("syllabusLink").value = "";
+        document.getElementById("examDate").value = "";
+        document.getElementById("examScope").value = "";
+        document.getElementById("examKeywords").value = "";
+    }
+
+    // 강의 선택 시 데이터를 폼에 채우기
+    lectureSelect.addEventListener("change", function () {
+        if (lectureSelect.value === "new") {
+            resetForm();
+        } else {
+            const selectedLecture = lectures[lectureSelect.value];
+            if (selectedLecture) {
+                document.getElementById("lectureName").value = selectedLecture.lectureName;
+                document.getElementById("professorEmail").value = selectedLecture.professorEmail;
+                document.getElementById("assistantEmail").value = selectedLecture.assistantEmail;
+                document.getElementById("syllabusLink").value = selectedLecture.syllabusLink;
+
+                // 시험 정보 초기화
+                resetExamInfo();
+            }
+        }
+    });
+
+    // 시험 정보 초기화
+    function resetExamInfo() {
+        document.getElementById("examDate").value = "";
+        document.getElementById("examScope").value = "";
+        document.getElementById("examKeywords").value = "";
+    }
+
+    // 토글 버튼 이벤트
+    document.getElementById("midTermButton").addEventListener("click", function () {
+        examType = "중간고사";
+        this.classList.add("btn-primary");
+        this.classList.remove("btn-outline-primary");
+        document.getElementById("finalTermButton").classList.remove("btn-primary");
+        document.getElementById("finalTermButton").classList.add("btn-outline-primary");
+    });
+
+    document.getElementById("finalTermButton").addEventListener("click", function () {
+        examType = "기말고사";
+        this.classList.add("btn-primary");
+        this.classList.remove("btn-outline-primary");
+        document.getElementById("midTermButton").classList.remove("btn-primary");
+        document.getElementById("midTermButton").classList.add("btn-outline-primary");
+    });
+
+    // 폼 제출 처리
+    document.getElementById("lectureForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const newLecture = {
+            lectureName: document.getElementById("lectureName").value,
+            professorEmail: document.getElementById("professorEmail").value,
+            assistantEmail: document.getElementById("assistantEmail").value,
+            syllabusLink: document.getElementById("syllabusLink").value
+        };
+
+        const newExam = {
+            lectureName: document.getElementById("lectureName").value,
+            type: examType,
+            date: document.getElementById("examDate").value,
+            scope: document.getElementById("examScope").value,
+            keywords: document.getElementById("examKeywords").value.split(',').map(k => k.trim())
+        };
+
+        if (lectureSelect.value === "new") {
+            lectures.push(newLecture);
+            exams.push(newExam);
+            alert("새 강의와 시험 정보가 추가되었습니다!");
+        } else {
+            lectures[lectureSelect.value] = newLecture;
+            exams.push(newExam);
+            alert("강의 정보가 수정되고 시험 정보가 추가되었습니다!");
+        }
+
+        localStorage.setItem("lectures", JSON.stringify(lectures));
+        localStorage.setItem("exams", JSON.stringify(exams));
+        populateLectureDropdown();
+        lectureSelect.value = "new";
+        resetForm();
+    });
+
+    // 초기화
+    populateLectureDropdown();
+    lectureSelect.value = "new";
+</script>
+{% endblock %}

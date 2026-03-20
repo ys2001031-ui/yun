@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}캘린더{% endblock %}
+
+{% block content %}
+<div id="calendar"></div> <!-- 캘린더 표시 영역 -->
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/fullcalendar.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/fullcalendar.print.css') }}" media="print">
+<style>
+    #calendar {
+        margin: 20px auto;
+        max-width: 900px;
+        background-color: #ffffff;
+        border-radius: 6px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .midterm-event {
+        background-color: #f39c12 !important;
+        border-color: #e67e22 !important;
+        color: white !important;
+    }
+
+    .final-event {
+        background-color: #2980b9 !important;
+        border-color: #3498db !important;
+        color: white !important;
+    }
+
+    .study-event {
+        background-color: #27ae60 !important;
+        border-color: #2ecc71 !important;
+        color: white !important;
+    }
+
+    .assignment-event {
+        background-color: #8e44ad !important;
+        border-color: #9b59b6 !important;
+        color: white !important;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/jquery-1.10.2.js') }}"></script>
+<script src="{{ url_for('static', filename='js/jquery-ui.custom.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/fullcalendar.js') }}"></script>
+
+<script>
+    $(document).ready(function() {
+        // 시험 정보 가져오기
+        const exams = JSON.parse(localStorage.getItem("exams")) || [];
+
+        // 시험 정보를 캘린더 이벤트 형식으로 변환
+        const eventsData = exams.map(exam => {
+            return {
+                title: `${exam.lectureName} (${exam.type === "중간고사" ? "중간" : "기말"})`,
+                start: exam.date,
+                className: exam.type === "중간고사" ? "midterm-event" : "final-event",
+                description: exam.scope
+            };
+        });
+
+        $('#calendar').fullCalendar({
+            header: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'month,agendaWeek,agendaDay'
+            },
+            editable: true, // 드래그로 이벤트 수정 가능
+            events: eventsData, // 시험 데이터를 이벤트로 추가
+            selectable: true, // 일정 추가 기능 활성화
+            selectHelper: true,
+            select: function(start, end) {
+                const title = prompt('일정 제목을 입력하세요:');
+                if (!title) {
+                    $('#calendar').fullCalendar('unselect');
+                    return;
+                }
+
+                // 일정 타입 선택
+                const eventType = prompt('일정 종류를 입력하세요 (공부, 과제):');
+                let eventClass = '';
+                if (eventType === '공부') {
+                    eventClass = 'study-event';
+                } else if (eventType === '과제') {
+                    eventClass = 'assignment-event';
+                } else {
+                    alert('올바른 일정 종류를 입력하세요 (공부, 과제 중 하나만 입력 가능).');
+                    $('#calendar').fullCalendar('unselect');
+                    return;
+                }
+
+                const eventData = {
+                    title: title,
+                    start: start,
+                    end: end,
+                    className: eventClass
+                };
+                $('#calendar').fullCalendar('renderEvent', eventData, true); // 캘린더에 추가
+                $('#calendar').fullCalendar('unselect'); // 선택 해제
+            },
+            eventClick: function(event, jsEvent, view) {
+                // 이벤트 클릭 시 수정/삭제
+                const action = confirm('이 일정을 삭제하시겠습니까? 취소를 누르면 제목을 수정할 수 있습니다.');
+                if (action) {
+                    $('#calendar').fullCalendar('removeEvents', event._id); // 이벤트 삭제
+                } else {
+                    const newTitle = prompt('새로운 제목을 입력하세요:', event.title);
+                    if (newTitle) {
+                        event.title = newTitle; // 이벤트 제목 수정
+                        $('#calendar').fullCalendar('updateEvent', event); // 캘린더 업데이트
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

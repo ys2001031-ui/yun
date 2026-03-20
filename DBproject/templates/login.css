@@ -1,0 +1,74 @@
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  background: #ffffff;
+}
+
+#container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh; /* 화면 전체 높이를 차지하도록 설정 */
+}
+
+#loginBox {
+  width: 500px; /* 로그인 박스 크기를 키움 */
+  padding: 40px; /* 내부 여백 추가 */
+  text-align: center;
+  background-color: #ffffff;
+  border-radius: 15px; /* 모서리를 둥글게 */
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2); /* 박스 그림자 추가 */
+}
+
+.input-form-box {
+  display: flex;
+  flex-direction: column; /* 필드를 세로로 배치 */
+  margin-bottom: 15px; /* 입력 필드 간 간격 추가 */
+}
+
+.input-form-box > span {
+  text-align: left;
+  font-weight: 500;
+  margin-bottom: 5px; /* 필드 라벨과 입력 필드 간 간격 추가 */
+}
+
+.input-form-box input {
+  height: 50px; /* 입력 필드 높이 확대 */
+  font-size: 16px; /* 글자 크기 조정 */
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px; /* 필드 모서리 둥글게 */
+}
+
+.button-login-box {
+  margin: 20px 0; /* 버튼 간 간격 확대 */
+}
+
+.button-login-box button {
+  width: 100%; /* 버튼 너비를 박스 전체로 확장 */
+  height: 50px; /* 버튼 높이 확대 */
+  font-size: 18px; /* 버튼 글자 크기 확대 */
+  font-weight: bold;
+  border-radius: 5px;
+}
+
+#loginBoxTitle {
+  color: #000000;
+  font-weight: bold;
+  font-size: 32px;
+  text-transform: uppercase;
+  margin-bottom: 30px; /* 제목 아래 간격 추가 */
+}
+
+#inputBox {
+  margin: 10px 0; /* 입력 박스 여백 추가 */
+}
+
+#inputBox button {
+  padding: 10px 15px; /* 버튼 내부 여백 조정 */
+}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}로그인{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+{% endblock %}
+
+{% block content %}
+<div id="container" class="d-flex justify-content-center align-items-center" style="min-height: 100vh; padding: 20px;">
+  <!-- login 폼 영역 -->
+  <div id="loginBox" style="width: 100%; max-width: 500px; padding: 40px; border-radius: 15px; box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2); text-align: center;">
+    <div id="loginBoxTitle" class="mb-4" style="font-size: 28px; font-weight: bold;">Login</div>
+    <!-- 아이디, 비밀번호, 버튼 -->
+    <div id="inputBox">
+      <div class="input-form-box mb-4">
+        <span class="d-block mb-2" style="font-size: 16px; font-weight: 500;">이메일</span>
+        <input type="text" name="uid" class="form-control" style="height: 50px; font-size: 16px;">
+      </div>
+      <div class="input-form-box mb-4">
+        <span class="d-block mb-2" style="font-size: 16px; font-weight: 500;">비밀번호</span>
+        <input type="password" name="upw" class="form-control" style="height: 50px; font-size: 16px;">
+      </div>
+      <div class="button-login-box mb-3">
+        <button id="loginButton" type="button" class="btn btn-primary btn-block" style="height: 50px; font-size: 18px;">로그인</button>
+      </div>
+      <div class="button-login-box">
+        <button id="registerButton" type="button" class="btn btn-secondary btn-block" style="height: 50px; font-size: 18px;">회원가입</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 로그인 버튼 클릭 시 이동
+  document.getElementById("loginButton").addEventListener("click", function () {
+    window.location.href = "/inf"; // 실제 경로로 수정
+  });
+
+  // 회원가입 버튼 클릭 시 이동
+  document.getElementById("registerButton").addEventListener("click", function () {
+    window.location.href = "/signup"; // 실제 경로로 수정
+  });
+</script>
+{% endblock %}
